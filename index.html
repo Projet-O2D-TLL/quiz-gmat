@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Quiz GMAT O2D</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green-dark:#004D40; --green:#00695C; --green-light:#00897B;
+  --bg:#E0F2F1;
+  --oppr:#1565C0; --oppr-bg:#E3F2FD;
+  --om:#E65100; --om-bg:#FFF3E0;
+  --atp:#00838F; --atp-bg:#E0F7FA;
+  --cond:#7B1FA2; --cond-bg:#F3E5F5;
+  --success:#2E7D32; --success-bg:#E8F5E9;
+  --error:#C62828; --error-bg:#FFEBEE;
+  --dark:#263238; --gray:#546E7A; --light:#ECEFF1;
+  --radius:14px; --radius-sm:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;color:var(--dark);overflow-x:hidden}
+
+.header{background:linear-gradient(135deg,var(--green-dark),var(--green),var(--green-light));padding:18px 20px 22px;color:white;position:relative}
+.header::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:16px;background:var(--bg);border-radius:16px 16px 0 0}
+.header-row{display:flex;align-items:center;gap:12px}
+.header-logo{width:42px;height:42px;background:white;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:var(--green-dark);box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+.header h1{font-size:18px;font-weight:800}
+.header p{font-size:12px;opacity:0.85;font-weight:600;margin-top:1px}
+
+.container{padding:0 16px 80px;max-width:640px;margin:0 auto}
+
+/* ═══ SCREENS ═══ */
+.screen{display:none;animation:fadeUp .35s ease}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ START SCREEN ═══ */
+.start-card{background:white;border-radius:var(--radius);padding:28px 24px;box-shadow:0 4px 20px rgba(0,0,0,0.1);text-align:center;margin-top:12px}
+.start-card h2{font-size:20px;font-weight:800;color:var(--green-dark);margin-bottom:6px}
+.start-card p{font-size:13px;color:var(--gray);font-weight:600;margin-bottom:20px;line-height:1.5}
+.start-input{width:100%;padding:14px;border:2.5px solid #E0E0E0;border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:15px;font-weight:600;outline:none;transition:border .2s;text-align:center;margin-bottom:16px}
+.start-input:focus{border-color:var(--green)}
+.start-input::placeholder{color:#B0BEC5}
+.btn-start{width:100%;padding:14px;border:none;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--green-dark),var(--green));color:white;font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 15px rgba(0,105,92,0.3)}
+.btn-start:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,105,92,0.4)}
+.btn-start:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+.rules-box{background:var(--oppr-bg);border:2px solid #90CAF9;border-radius:var(--radius-sm);padding:14px;margin-top:16px;text-align:left}
+.rules-box h3{font-size:13px;font-weight:800;color:var(--oppr);margin-bottom:6px}
+.rules-box p{font-size:11px;color:var(--gray);font-weight:600;line-height:1.5}
+
+/* ═══ QUIZ SCREEN ═══ */
+.progress-bar{height:6px;background:#CFD8DC;border-radius:3px;margin:12px 0 16px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--green-light));border-radius:3px;transition:width .4s ease}
+.progress-text{text-align:center;font-size:12px;font-weight:700;color:var(--gray);margin-bottom:4px}
+
+.question-card{background:white;border-radius:var(--radius);padding:22px 20px;box-shadow:0 4px 20px rgba(0,0,0,0.1)}
+.q-number{font-size:11px;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.q-text{font-size:15px;font-weight:700;color:var(--dark);line-height:1.5;margin-bottom:18px}
+.q-context{font-size:12px;font-weight:600;color:var(--gray);background:var(--light);padding:8px 12px;border-radius:8px;margin-bottom:14px;line-height:1.4;font-style:italic}
+
+.answers{display:flex;flex-direction:column;gap:8px}
+.answer-btn{padding:14px 16px;border:2.5px solid #E0E0E0;border-radius:var(--radius-sm);background:white;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;color:var(--dark);cursor:pointer;transition:all .2s;text-align:left;line-height:1.3}
+.answer-btn:hover{border-color:var(--green);background:var(--bg)}
+.answer-btn.selected{border-color:var(--green);background:var(--bg);color:var(--green-dark)}
+.answer-btn.correct{border-color:var(--success);background:var(--success-bg);color:var(--success)}
+.answer-btn.wrong{border-color:var(--error);background:var(--error-bg);color:var(--error)}
+.answer-btn:disabled{cursor:default;opacity:0.85}
+
+.feedback{margin-top:14px;padding:12px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:700;line-height:1.4;display:none}
+.feedback.show{display:flex;align-items:flex-start;gap:8px;animation:fadeUp .25s ease}
+.feedback.good{background:var(--success-bg);color:var(--success)}
+.feedback.bad{background:var(--error-bg);color:var(--error)}
+.feedback .fb-icon{font-size:18px;flex-shrink:0}
+
+.btn-next{width:100%;padding:13px;border:none;border-radius:var(--radius-sm);background:var(--green);color:white;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;cursor:pointer;margin-top:14px;display:none;transition:transform .15s}
+.btn-next:hover{transform:translateY(-1px)}
+.btn-next.show{display:block;animation:fadeUp .3s ease}
+
+.timer-bar{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px}
+.timer-icon{font-size:16px}
+.timer-val{font-size:14px;font-weight:800;color:var(--green-dark);min-width:28px;text-align:center}
+.timer-val.urgent{color:var(--error)}
+
+/* ═══ RESULTS SCREEN ═══ */
+.results-card{background:white;border-radius:var(--radius);padding:24px 20px;box-shadow:0 4px 20px rgba(0,0,0,0.1);margin-top:12px;text-align:center}
+.score-circle{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:32px;font-weight:900;color:white}
+.score-circle.great{background:linear-gradient(135deg,var(--success),#43A047)}
+.score-circle.ok{background:linear-gradient(135deg,var(--om),#FB8C00)}
+.score-circle.poor{background:linear-gradient(135deg,var(--error),#E53935)}
+.results-card h2{font-size:18px;font-weight:800;margin-bottom:4px}
+.results-card .sub{font-size:13px;color:var(--gray);font-weight:600;margin-bottom:16px}
+.stats-row{display:flex;justify-content:center;gap:16px;margin-bottom:20px}
+.stat{text-align:center}
+.stat-val{font-size:20px;font-weight:900;color:var(--green-dark)}
+.stat-label{font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:0.5px}
+
+/* ═══ CORRECTIONS ═══ */
+.corrections{margin-top:16px;text-align:left}
+.corrections h3{font-size:15px;font-weight:800;color:var(--green-dark);margin-bottom:12px;text-align:center}
+.corr-item{padding:14px;border-radius:var(--radius-sm);margin-bottom:10px;border:2px solid}
+.corr-item.was-correct{background:var(--success-bg);border-color:#A5D6A7}
+.corr-item.was-wrong{background:var(--error-bg);border-color:#EF9A9A}
+.corr-q{font-size:12px;font-weight:800;color:var(--dark);margin-bottom:6px}
+.corr-your{font-size:11px;font-weight:600;margin-bottom:4px}
+.corr-item.was-wrong .corr-your{color:var(--error)}
+.corr-item.was-correct .corr-your{color:var(--success)}
+.corr-answer{font-size:11px;font-weight:700;color:var(--success)}
+.corr-explain{font-size:11px;font-weight:600;color:var(--gray);margin-top:4px;line-height:1.4;font-style:italic}
+
+/* ═══ LEADERBOARD ═══ */
+.leaderboard{margin-top:16px;background:white;border-radius:var(--radius);padding:18px;box-shadow:0 4px 20px rgba(0,0,0,0.1)}
+.leaderboard h3{font-size:14px;font-weight:800;color:var(--green-dark);margin-bottom:10px;text-align:center}
+.lb-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;margin-bottom:4px}
+.lb-item:nth-child(2){background:linear-gradient(90deg,#FFF8E1,#FFFDE7)}
+.lb-item:nth-child(3){background:#F5F5F5}
+.lb-item:nth-child(4){background:#FAFAFA}
+.lb-rank{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:white;flex-shrink:0}
+.lb-rank.r1{background:linear-gradient(135deg,#FFC107,#FF9800)}
+.lb-rank.r2{background:linear-gradient(135deg,#90A4AE,#78909C)}
+.lb-rank.r3{background:linear-gradient(135deg,#A1887F,#8D6E63)}
+.lb-rank.rn{background:#CFD8DC;color:var(--gray)}
+.lb-name{flex:1;font-size:13px;font-weight:700;color:var(--dark)}
+.lb-score{font-size:13px;font-weight:800;color:var(--green-dark)}
+.lb-empty{text-align:center;padding:16px;font-size:12px;color:var(--gray);font-weight:600}
+
+.btn-retry{width:100%;padding:13px;border:none;border-radius:var(--radius-sm);background:var(--green);color:white;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;cursor:pointer;margin-top:16px}
+
+@media(min-width:768px){
+  .container{max-width:580px}
+  .header{padding:22px 28px 26px}
+  .header h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row">
+    <div class="header-logo">O2D</div>
+    <div>
+      <h1>Quiz GMAT</h1>
+      <p>Teste tes connaissances sur la gestion des OT !</p>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- START -->
+  <div class="screen active" id="screen-start">
+    <div class="start-card">
+      <h2>🧠 Prêt à tester tes connaissances ?</h2>
+      <p>10 questions sur la gestion des DI, OT, OM, ATP et DI GENE dans OSMOSE.</p>
+      <input type="text" class="start-input" id="playerName" placeholder="Ton prénom..." maxlength="20" autocomplete="off">
+      <button class="btn-start" id="btnStart" disabled onclick="startQuiz()">C'est parti !</button>
+      <div class="rules-box">
+        <h3>📋 Règles du jeu</h3>
+        <p>• Réponds le plus vite possible pour marquer plus de points<br>
+        • Bonne réponse = 100 pts + bonus vitesse (max 50 pts)<br>
+        • Mauvaise réponse = 0 pt<br>
+        • La correction complète s'affiche à la fin</p>
+      </div>
+    </div>
+
+    <div class="leaderboard" id="lb-start">
+      <h3>🏆 Classement</h3>
+      <div id="lbStartContent"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="timer-bar">
+      <span class="timer-icon">⏱️</span>
+      <span class="timer-val" id="timerVal">20</span>
+      <span style="font-size:11px;font-weight:600;color:var(--gray)">sec</span>
+    </div>
+    <div class="progress-text" id="progressText">Question 1/10</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="question-card">
+      <div class="q-number" id="qNumber"></div>
+      <div class="q-context" id="qContext"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback"><span class="fb-icon"></span><span class="fb-text"></span></div>
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()">Question suivante →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="screen-results">
+    <div class="results-card">
+      <div class="score-circle" id="scoreCircle"></div>
+      <h2 id="resultTitle"></h2>
+      <div class="sub" id="resultSub"></div>
+      <div class="stats-row">
+        <div class="stat"><div class="stat-val" id="statCorrect">0</div><div class="stat-label">Bonnes</div></div>
+        <div class="stat"><div class="stat-val" id="statWrong">0</div><div class="stat-label">Fausses</div></div>
+        <div class="stat"><div class="stat-val" id="statPoints">0</div><div class="stat-label">Points</div></div>
+      </div>
+    </div>
+
+    <div class="corrections" id="corrections">
+      <h3>📝 Correction détaillée</h3>
+      <div id="corrContent"></div>
+    </div>
+
+    <div class="leaderboard">
+      <h3>🏆 Classement</h3>
+      <div id="lbResultContent"></div>
+    </div>
+
+    <button class="btn-retry" onclick="resetQuiz()">🔄 Rejouer</button>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════ QUESTIONS ═══════════════
+const QUESTIONS = [
+  {
+    q: "Tu dois réaliser l'OT « 3-8 O2D : AI R1 3/4 ». Que fais-tu en début de service ?",
+    ctx: "C'est une macro-tâche numérotée (OPPR).",
+    answers: [
+      "Tu crées une DI GENE avant de commencer",
+      "Tu passes l'OT EN COURS dès la prise de poste",
+      "Tu attends d'avoir terminé pour le passer en cours",
+      "Tu cherches la DI spécifique dans OSMOSE"
+    ],
+    correct: 1,
+    explain: "Les OT OPPR (numérotées) se passent EN COURS dès le début de service, puis se valident en fin de service même si les travaux ne sont pas terminés."
+  },
+  {
+    q: "Tu travailles sur un OM LED R5 2/3. En fin de journée, l'OM n'est pas terminé. Que fais-tu ?",
+    ctx: "C'est une DI OM (contient \"OM\" dans le nom).",
+    answers: [
+      "Tu valides l'OT en fin de service comme pour un OPPR",
+      "Tu crées une DI GENE pour continuer le lendemain",
+      "Tu laisses la DI EN COURS sans la valider",
+      "Tu demandes à la COPROD de valider"
+    ],
+    correct: 2,
+    explain: "Pour un OM, on ne valide la DI que quand l'OM est réalisé à 100%. Si ce n'est pas fini, on laisse la DI en cours."
+  },
+  {
+    q: "Que signifie le numéro « 6-8 » dans un OT ?",
+    ctx: "Comprendre la numérotation des OT.",
+    answers: [
+      "6 = numéro de la rame, 8 = numéro du jour",
+      "6 = numéro de l'étape, 8 = numéro de l'OT",
+      "6 = semaine, 8 = jour de la semaine",
+      "6 = nombre de jours prévus, 8 = jour actuel"
+    ],
+    correct: 1,
+    explain: "Le premier chiffre correspond au numéro de l'étape (DI n°6), le second au numéro de l'OT (8ème tâche de cette étape)."
+  },
+  {
+    q: "Tu dois réaliser un ATP minirupteur. Quelle est la première chose à faire ?",
+    ctx: "Macro-tâche ATP (Autre Travaux Programmé).",
+    answers: [
+      "Créer une DI GENE dans OSMOSE",
+      "Chercher la DI spécifique dédiée à cet ATP dans OSMOSE",
+      "Passer l'OT en cours comme pour un OPPR",
+      "Demander un nouvel OT à la COPROD"
+    ],
+    correct: 1,
+    explain: "Pour un ATP, il faut chercher la DI spécifique dédiée dans OSMOSE (code PMRPO pour le minirupteur). Il ne faut JAMAIS créer de DI GENE pour un ATP !"
+  },
+  {
+    q: "Pourquoi ne faut-il JAMAIS créer de DI GENE pour un ATP ?",
+    ctx: "Règle critique sur les ATP.",
+    answers: [
+      "Parce que c'est interdit par le règlement SNCF",
+      "Parce que la DI GENE ne contient pas le bon CRC",
+      "Parce que si la DI de l'ATP n'est pas validée, le compteur ne se remet pas à 0",
+      "Parce que la COPROD ne pourra pas la notifier"
+    ],
+    correct: 2,
+    explain: "Si on utilise une DI GENE au lieu de la DI spécifique de l'ATP, le compteur kilométrique ou horaire ne se remet pas à 0, ce qui fausse la planification des prochains ATP."
+  },
+  {
+    q: "Tu dois déposer un emmarchement R1G (opération conditionnelle). Comment procèdes-tu ?",
+    ctx: "Opération non systématique, pas de gamme prévue.",
+    answers: [
+      "Tu passes l'OT en cours et tu commences",
+      "Tu crées une DI GENE, tu la fais notifier par la COPROD, puis tu la passes en cours",
+      "Tu cherches la DI spécifique de l'emmarchement dans OSMOSE",
+      "Tu valides l'OT du jour et tu notes le travail dans le cahier"
+    ],
+    correct: 1,
+    explain: "Pour une opération conditionnelle, il faut créer une DI GENE, la faire notifier par la COPROD, la passer en cours, puis ne la valider que quand l'opération est 100% terminée."
+  },
+  {
+    q: "L'OT « AI R1 » a 4 jours prévus (1/4, 2/4, 3/4, 4/4). Mais un 5ème jour est nécessaire. Que fais-tu ?",
+    ctx: "Tous les OT prévus sont consommés.",
+    answers: [
+      "Tu revalides l'OT 4/4 une deuxième fois",
+      "Tu crées une DI GENE et tu la laisses en cours jusqu'à la fin des travaux",
+      "Tu demandes à la méthode de créer un OT 5/4",
+      "Tu notes les travaux restants dans le cahier sans rien faire dans OSMOSE"
+    ],
+    correct: 1,
+    explain: "Quand tous les OT prévus sont consommés mais qu'il reste des travaux, il faut créer une DI GENE, la passer en cours et la laisser en cours jusqu'à la fin totale des travaux."
+  },
+  {
+    q: "Quand valide-t-on une DI GENE (conditionnelle) ?",
+    ctx: "Règle de validation des DI GENE.",
+    answers: [
+      "En fin de service, comme un OT OPPR",
+      "Quand la COPROD le demande",
+      "Uniquement quand l'opération est terminée à 100%",
+      "Après chaque journée de travail dessus"
+    ],
+    correct: 2,
+    explain: "Une DI GENE se valide UNIQUEMENT quand l'opération est entièrement terminée (100%), peu importe que cela prenne 1h, 6h ou 3 jours."
+  },
+  {
+    q: "Les macro-tâches « Travaux portes 1/13 à 13/13 » couvrent quels travaux ?",
+    ctx: "Agent Porte - OT OPPR.",
+    answers: [
+      "Uniquement le remplacement des portes",
+      "Tous les travaux portes Y COMPRIS les ATP minirupteur et stabilisateur",
+      "Tous les travaux portes SAUF les ATP (minirupteur et stabilisateur)",
+      "Uniquement les essais de portes"
+    ],
+    correct: 2,
+    explain: "Les « Travaux portes » couvrent réglages, travaux, essais d'entrée et de sortie portes. Les ATP minirupteur et stabilisateur ont leurs propres DI dédiées."
+  },
+  {
+    q: "Quelle est la différence fondamentale entre un OT OPPR et une DI OM ?",
+    ctx: "Comprendre les deux logiques de validation.",
+    answers: [
+      "L'OPPR se valide en fin de service même si pas fini, l'OM se valide uniquement quand c'est 100% terminé",
+      "L'OPPR nécessite une DI GENE, pas l'OM",
+      "L'OM se valide en fin de service, l'OPPR uniquement quand c'est fini",
+      "Il n'y a pas de différence, on valide les deux de la même façon"
+    ],
+    correct: 0,
+    explain: "C'est LA différence clé : l'OT OPPR se valide systématiquement en fin de service (même si pas terminé), alors que la DI OM ne se valide que quand l'OM est réalisé intégralement à 100%."
+  }
+];
+
+// ═══════════════ STATE ═══════════════
+let playerName = "";
+let currentQ = 0;
+let score = 0;
+let correctCount = 0;
+let answers = [];
+let timer = null;
+let timeLeft = 20;
+let questionStartTime = 0;
+
+// ═══════════════ LEADERBOARD (localStorage) ═══════════════
+function getLeaderboard() {
+  try { return JSON.parse(localStorage.getItem('quiz_gmat_lb') || '[]'); }
+  catch { return []; }
+}
+function saveLeaderboard(lb) {
+  try { localStorage.setItem('quiz_gmat_lb', JSON.stringify(lb)); } catch {}
+}
+function addToLeaderboard(name, pts, correct) {
+  const lb = getLeaderboard();
+  lb.push({ name, score: pts, correct, date: new Date().toLocaleDateString('fr-FR') });
+  lb.sort((a, b) => b.score - a.score);
+  saveLeaderboard(lb.slice(0, 20));
+}
+function renderLeaderboard(containerId) {
+  const lb = getLeaderboard();
+  const el = document.getElementById(containerId);
+  if (lb.length === 0) {
+    el.innerHTML = '<div class="lb-empty">Aucun score pour le moment.<br>Sois le premier !</div>';
+    return;
+  }
+  el.innerHTML = lb.slice(0, 10).map((e, i) => {
+    const rc = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : 'rn';
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+    return `<div class="lb-item"><div class="lb-rank ${rc}">${medal}</div><div class="lb-name">${e.name}</div><div class="lb-score">${e.score} pts</div></div>`;
+  }).join('');
+}
+
+// ═══════════════ START ═══════════════
+const nameInput = document.getElementById('playerName');
+const btnStart = document.getElementById('btnStart');
+nameInput.addEventListener('input', () => {
+  btnStart.disabled = nameInput.value.trim().length === 0;
+});
+nameInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && nameInput.value.trim()) startQuiz();
+});
+
+function startQuiz() {
+  playerName = nameInput.value.trim();
+  if (!playerName) return;
+  currentQ = 0; score = 0; correctCount = 0; answers = [];
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+// ═══════════════ QUIZ ═══════════════
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('progressText').textContent = `Question ${currentQ + 1}/10`;
+  document.getElementById('progressFill').style.width = ((currentQ) / 10 * 100) + '%';
+  document.getElementById('qNumber').textContent = `Question ${currentQ + 1}`;
+  document.getElementById('qContext').textContent = q.ctx;
+  document.getElementById('qText').textContent = q.q;
+
+  const answersEl = document.getElementById('answers');
+  const labels = ['A', 'B', 'C', 'D'];
+  answersEl.innerHTML = q.answers.map((a, i) =>
+    `<button class="answer-btn" onclick="selectAnswer(${i})">${labels[i]}. ${a}</button>`
+  ).join('');
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('btnNext').className = 'btn-next';
+
+  timeLeft = 20;
+  document.getElementById('timerVal').textContent = '20';
+  document.getElementById('timerVal').classList.remove('urgent');
+  questionStartTime = Date.now();
+  clearInterval(timer);
+  timer = setInterval(tickTimer, 1000);
+}
+
+function tickTimer() {
+  timeLeft--;
+  const tv = document.getElementById('timerVal');
+  tv.textContent = timeLeft;
+  if (timeLeft <= 5) tv.classList.add('urgent');
+  if (timeLeft <= 0) {
+    clearInterval(timer);
+    // Time's up - treat as wrong
+    selectAnswer(-1);
+  }
+}
+
+function selectAnswer(idx) {
+  clearInterval(timer);
+  const q = QUESTIONS[currentQ];
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const elapsed = (Date.now() - questionStartTime) / 1000;
+  const speedBonus = Math.max(0, Math.round((1 - elapsed / 20) * 50));
+
+  const isCorrect = idx === q.correct;
+  let pts = 0;
+
+  if (isCorrect) {
+    pts = 100 + speedBonus;
+    correctCount++;
+    btns[idx].classList.add('correct');
+  } else {
+    if (idx >= 0) btns[idx].classList.add('wrong');
+    btns[q.correct].classList.add('correct');
+  }
+
+  score += pts;
+  answers.push({ qIdx: currentQ, chosen: idx, correct: q.correct, isCorrect, pts });
+
+  // Feedback
+  const fb = document.getElementById('feedback');
+  fb.style.display = '';
+  if (isCorrect) {
+    fb.className = 'feedback show good';
+    fb.innerHTML = `<span class="fb-icon">✅</span><span class="fb-text">Bonne réponse ! +${pts} pts${speedBonus > 0 ? ' (dont ' + speedBonus + ' bonus vitesse)' : ''}</span>`;
+  } else {
+    fb.className = 'feedback show bad';
+    fb.innerHTML = `<span class="fb-icon">❌</span><span class="fb-text">${idx < 0 ? 'Temps écoulé !' : 'Mauvaise réponse.'} La bonne réponse était : ${String.fromCharCode(65 + q.correct)}</span>`;
+  }
+
+  document.getElementById('btnNext').className = 'btn-next show';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= QUESTIONS.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ═══════════════ RESULTS ═══════════════
+function showResults() {
+  addToLeaderboard(playerName, score, correctCount);
+  showScreen('screen-results');
+
+  const pct = correctCount / 10;
+  const circle = document.getElementById('scoreCircle');
+  circle.textContent = `${correctCount}/10`;
+  circle.className = 'score-circle ' + (pct >= 0.8 ? 'great' : pct >= 0.5 ? 'ok' : 'poor');
+
+  const titles = pct >= 0.9 ? '🏆 Expert GMAT !' : pct >= 0.7 ? '👏 Très bien !' : pct >= 0.5 ? '👍 Pas mal !' : '📖 À réviser !';
+  const subs = pct >= 0.9 ? 'Tu maîtrises OSMOSE sur le bout des doigts !' : pct >= 0.7 ? 'Encore un petit effort pour la perfection.' : pct >= 0.5 ? 'Relis la fiche mémo pour progresser.' : 'Reprends la fiche mémo GMAT et retente ta chance !';
+
+  document.getElementById('resultTitle').textContent = titles;
+  document.getElementById('resultSub').textContent = subs;
+  document.getElementById('statCorrect').textContent = correctCount;
+  document.getElementById('statWrong').textContent = 10 - correctCount;
+  document.getElementById('statPoints').textContent = score;
+
+  // Corrections
+  const corrEl = document.getElementById('corrContent');
+  const labels = ['A', 'B', 'C', 'D'];
+  corrEl.innerHTML = answers.map((a, i) => {
+    const q = QUESTIONS[a.qIdx];
+    const cls = a.isCorrect ? 'was-correct' : 'was-wrong';
+    const yourAnswer = a.chosen >= 0 ? `Ta réponse : ${labels[a.chosen]}. ${q.answers[a.chosen]}` : 'Temps écoulé — pas de réponse';
+    const correctAnswer = `Bonne réponse : ${labels[a.correct]}. ${q.answers[a.correct]}`;
+    return `<div class="corr-item ${cls}">
+      <div class="corr-q">Q${i + 1}. ${q.q}</div>
+      <div class="corr-your">${a.isCorrect ? '✅' : '❌'} ${yourAnswer}</div>
+      ${!a.isCorrect ? `<div class="corr-answer">✅ ${correctAnswer}</div>` : ''}
+      <div class="corr-explain">💡 ${q.explain}</div>
+    </div>`;
+  }).join('');
+
+  renderLeaderboard('lbResultContent');
+}
+
+function resetQuiz() {
+  showScreen('screen-start');
+  nameInput.value = '';
+  btnStart.disabled = true;
+  renderLeaderboard('lbStartContent');
+}
+
+// ═══════════════ UTILS ═══════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Init
+renderLeaderboard('lbStartContent');
+</script>
+</body>
+</html>
